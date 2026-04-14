@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>House Shopping List</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0EA;
+    --card-bg: #FFFFFF;
+    --text-primary: #2C2416;
+    --text-secondary: #8C7E6A;
+    --text-muted: #B8AD9E;
+    --check-done: #A3B18A;
+    --border: #E8E0D4;
+    --shadow: rgba(44, 36, 22, 0.06);
+    --accent-josiah: #D4A373;
+    --accent-eli: #A3B18A;
+    --accent-isaac: #7EA8BE;
+    --accent-caleb: #C48B9F;
+    --section-list: #D4A373;
+    --section-bought: #A3B18A;
+    --section-totals: #7EA8BE;
+    --danger: #C9735B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 36px 40px;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .header .date {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Add Item Button */
+  .add-btn {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 28px;
+    padding: 14px 24px;
+    background: var(--text-primary);
+    color: var(--bg);
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .add-btn:active { transform: scale(0.97); opacity: 0.85; }
+
+  /* Sections */
+  .section { margin-bottom: 32px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-left: 4px;
+  }
+
+  .section-icon {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+
+  .section-count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  /* Item Row */
+  .item-row {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: cardIn 0.4s ease backwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item-row .accent-stripe {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+
+  /* Check bubble */
+  .check-bubble {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .check-bubble:active { transform: scale(0.9); }
+
+  .check-bubble svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .item-row.bought .check-bubble {
+    border-color: var(--check-done);
+    background: var(--check-done);
+  }
+
+  .item-row.bought .check-bubble svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .item-info { flex: 1; min-width: 0; }
+
+  .item-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .item-row.bought .item-name {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-muted);
+    color: var(--text-muted);
+  }
+
+  .item-price {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .item-buyer {
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+
+  .buyer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Delete / Undo buttons */
+  .item-action-btn {
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s ease;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  .item-action-btn:active { transform: scale(0.95); }
+  .item-action-btn.undo-btn:hover { border-color: var(--accent-isaac); color: var(--accent-isaac); }
+  .item-action-btn.delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+
+  .empty-state .empty-emoji {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    font-style: normal;
+  }
+
+  /* Spending Cards */
+  .spending-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .spending-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 10px var(--shadow);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.4s ease backwards;
+  }
+
+  .spending-card .accent-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .spending-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 4px;
+    margin-top: 4px;
+  }
+
+  .spending-amount {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+
+  .spending-items {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .spending-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .spending-total {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+  }
+
+  .spending-total span {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--text-primary);
+  }
+
+  .reset-btn {
+    padding: 8px 18px;
+    border: 1.5px solid var(--danger);
+    border-radius: 10px;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--danger);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:active { transform: scale(0.95); background: var(--danger); color: white; }
+
+  /* ====== MODALS ====== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,36,22,0.35);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 28px 32px 24px;
+    width: 400px;
+    max-width: 90vw;
+    box-shadow: 0 12px 40px rgba(44,36,22,0.15);
+    transform: scale(0.95);
+    transition: transform 0.25s ease;
+  }
+
+  .modal-overlay.visible .modal { transform: scale(1); }
+
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 18px;
+  }
+
+  .modal-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s ease;
+    margin-bottom: 16px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .modal-input:focus { border-color: var(--section-list); }
+
+  .modal-input::placeholder { color: var(--text-muted); }
+
+  .modal-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-row .modal-input { margin-bottom: 0; }
+
+  .modal-person-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .modal-person-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .modal-person-btn:active { transform: scale(0.98); }
+  .modal-person-btn:hover { border-color: var(--section-list); background: #FFF8F0; }
+
+  .modal-person-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .modal-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--text-primary);
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.15s ease;
+    margin-bottom: 10px;
+  }
+
+  .modal-submit:active { transform: scale(0.98); opacity: 0.85; }
+
+  .modal-cancel {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Confirm modal */
+  .confirm-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .confirm-modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .confirm-yes {
+    background: var(--danger);
+    color: white;
+  }
+
+  .confirm-no {
+    background: var(--bg);
+    color: var(--text-secondary);
+  }
+
+  /* Month History */
+  .history-month {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 10px var(--shadow);
+    margin-bottom: 12px;
+    animation: cardIn 0.4s ease backwards;
+  }
+
+  .history-month-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .history-month-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+
+  .history-month-total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .history-person-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .history-person {
+    text-align: center;
+  }
+
+  .history-person-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin: 0 auto 4px;
+  }
+
+  .history-person-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .history-person-amount {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .history-person-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Animations */
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .spending-grid { grid-template-columns: 1fr 1fr; }
+    .app { padding: 24px 18px 32px; }
+    .header h1 { font-size: 1.9rem; }
+  }
+
+  @media (min-width: 900px) and (max-height: 850px) {
+    .app { max-width: 1100px; padding: 18px 40px 28px; }
+    .header { margin-bottom: 18px; }
+    .header h1 { font-size: 1.9rem; }
+    .section { margin-bottom: 22px; }
+    .item-row { padding: 12px 18px; }
+    .spending-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  @media (min-width: 1000px) and (max-height: 850px) {
+    .app { max-width: 1200px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<!-- Add Item Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal" id="addModalContent"></div>
+</div>
+
+<!-- Who Bought Modal -->
+<div class="modal-overlay" id="buyerModal">
+  <div class="modal" id="buyerModalContent"></div>
+</div>
+
+<script>
+  // ====== CONFIG ======
+  const HOUSEMATES = ['Josiah', 'Eli', 'Isaac', 'Caleb'];
+  const COLORS = {
+    'Josiah': '#D4A373',
+    'Eli':    '#A3B18A',
+    'Isaac':  '#7EA8BE',
+    'Caleb':  '#C48B9F'
+  };
+
+  // ====== DATE HELPERS ======
+  function getDateString() {
+    return new Date().toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric'
+    });
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+
+  function getMonthKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${now.getMonth()}`;
+  }
+
+  function getMonthLabel(monthKey) {
+    const parts = monthKey.split('-').map(Number);
+    const d = new Date(parts[0], parts[1], 1);
+    return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
+
+  function getAllMonthKeys() {
+    const spending = loadSpending();
+    return Object.keys(spending)
+      .filter(k => k.match(/^\d{4}-\d{1,2}$/))
+      .sort()
+      .reverse();
+  }
+
+  // ====== DATA ======
+  // items: [{ id, name, price, addedBy?, boughtBy?, boughtAt? }]
+  function loadItems() {
+    try {
+      const s = localStorage.getItem('shopping_items');
+      return s ? JSON.parse(s) : [];
+    } catch { return []; }
+  }
+
+  function saveItems(items) {
+    localStorage.setItem('shopping_items', JSON.stringify(items));
+  }
+
+  // Monthly spending: { monthKey: { 'Josiah': { total: 0, count: 0 }, ... } }
+  function loadSpending() {
+    try {
+      const s = localStorage.getItem('shopping_spending');
+      return s ? JSON.parse(s) : {};
+    } catch { return {}; }
+  }
+
+  function saveSpending(spending) {
+    localStorage.setItem('shopping_spending', JSON.stringify(spending));
+  }
+
+  function getCurrentMonthSpending() {
+    const spending = loadSpending();
+    const key = getMonthKey();
+    if (!spending[key]) {
+      spending[key] = {};
+      HOUSEMATES.forEach(n => { spending[key][n] = { total: 0, count: 0 }; });
+      saveSpending(spending);
+    }
+    HOUSEMATES.forEach(n => {
+      if (!spending[key][n]) spending[key][n] = { total: 0, count: 0 };
+    });
+    return spending[key];
+  }
+
+  function addToSpending(buyer, amount) {
+    const spending = loadSpending();
+    const key = getMonthKey();
+    if (!spending[key]) {
+      spending[key] = {};
+      HOUSEMATES.forEach(n => { spending[key][n] = { total: 0, count: 0 }; });
+    }
+    if (!spending[key][buyer]) spending[key][buyer] = { total: 0, count: 0 };
+    spending[key][buyer].total += amount;
+    spending[key][buyer].count += 1;
+    saveSpending(spending);
+  }
+
+  function removeFromSpending(buyer, amount) {
+    const spending = loadSpending();
+    const key = getMonthKey();
+    if (spending[key] && spending[key][buyer]) {
+      spending[key][buyer].total = Math.max(0, spending[key][buyer].total - amount);
+      spending[key][buyer].count = Math.max(0, spending[key][buyer].count - 1);
+      saveSpending(spending);
+    }
+  }
+
+  function resetMonthlySpending() {
+    const spending = loadSpending();
+    const key = getMonthKey();
+    spending[key] = {};
+    HOUSEMATES.forEach(n => { spending[key][n] = { total: 0, count: 0 }; });
+    saveSpending(spending);
+  }
+
+  let items = loadItems();
+
+  // ====== RENDER ======
+  const checkSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  function formatPrice(p) {
+    return '$' + Number(p).toFixed(2);
+  }
+
+  function render() {
+    const pending = items.filter(i => !i.boughtBy);
+    const boughtToday = items.filter(i => i.boughtBy && i.boughtDate === getTodayKey());
+    const monthSpending = getCurrentMonthSpending();
+    const monthTotal = HOUSEMATES.reduce((sum, n) => sum + (monthSpending[n]?.total || 0), 0);
+
+    // Past months (excluding current)
+    const currentMonthKey = getMonthKey();
+    const pastMonthKeys = getAllMonthKeys().filter(k => k !== currentMonthKey);
+
+    document.getElementById('app').innerHTML = `
+      <div class="header">
+        <h1>House Shopping List</h1>
+        <div class="date">${getDateString()}</div>
+      </div>
+
+      <button class="add-btn" onclick="openAddModal()">+ Add Item</button>
+
+      <!-- PENDING ITEMS -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon" style="background: var(--section-list)"></div>
+          <div class="section-title">Shopping List</div>
+          <span class="section-count">${pending.length} item${pending.length !== 1 ? 's' : ''}</span>
+        </div>
+        ${pending.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-emoji">🛒</div>
+            Nothing on the list — nice!
+          </div>
+        ` : pending.map((item, i) => `
+          <div class="item-row" style="animation-delay: ${i * 0.04}s">
+            <div class="accent-stripe" style="background: var(--section-list)"></div>
+            <div class="check-bubble" onclick="openBuyerModal('${item.id}')">
+              ${checkSVG}
+            </div>
+            <div class="item-info">
+              <div class="item-name">${escHtml(item.name)}</div>
+            </div>
+            <button class="item-action-btn delete-btn" onclick="deleteItem('${item.id}')">Remove</button>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- BOUGHT TODAY -->
+      ${boughtToday.length > 0 ? `
+        <div class="section">
+          <div class="section-header">
+            <div class="section-icon" style="background: var(--section-bought)"></div>
+            <div class="section-title">Bought Today</div>
+            <span class="section-count">${boughtToday.length} item${boughtToday.length !== 1 ? 's' : ''}</span>
+          </div>
+          ${boughtToday.map((item, i) => `
+            <div class="item-row bought" style="animation-delay: ${i * 0.04}s">
+              <div class="accent-stripe" style="background: ${COLORS[item.boughtBy]}"></div>
+              <div class="check-bubble">${checkSVG}</div>
+              <div class="item-info">
+                <div class="item-name">${escHtml(item.name)}</div>
+                <div class="item-price">${formatPrice(item.price)}</div>
+                <div class="item-buyer" style="color: ${COLORS[item.boughtBy]}">
+                  <span class="buyer-dot" style="background: ${COLORS[item.boughtBy]}"></span>
+                  Bought by ${item.boughtBy}
+                </div>
+              </div>
+              <button class="item-action-btn undo-btn" onclick="undoBuy('${item.id}')">Undo</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <!-- MONTHLY SPENDING -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon" style="background: var(--section-totals)"></div>
+          <div class="section-title">Monthly Spending</div>
+          <span class="section-count">${getMonthLabel(currentMonthKey)}</span>
+        </div>
+        <div class="spending-grid">
+          ${HOUSEMATES.map((name, i) => {
+            const data = monthSpending[name] || { total: 0, count: 0 };
+            return `
+              <div class="spending-card" style="animation-delay: ${i * 0.06}s">
+                <div class="accent-stripe" style="background: ${COLORS[name]}"></div>
+                <div class="spending-name">${name}</div>
+                <div class="spending-amount" style="color: ${COLORS[name]}">${formatPrice(data.total)}</div>
+                <div class="spending-items">${data.count} item${data.count !== 1 ? 's' : ''}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="spending-total-row">
+          <div class="spending-total">House Total: <span>${formatPrice(monthTotal)}</span></div>
+        </div>
+      </div>
+
+      <!-- MONTH HISTORY -->
+      ${pastMonthKeys.length > 0 ? `
+        <div class="section">
+          <div class="section-header">
+            <div class="section-icon" style="background: var(--text-muted)"></div>
+            <div class="section-title">Month History</div>
+          </div>
+          ${pastMonthKeys.map(mk => {
+            const spending = loadSpending();
+            const mData = spending[mk] || {};
+            const mTotal = HOUSEMATES.reduce((s, n) => s + (mData[n]?.total || 0), 0);
+            return `
+              <div class="history-month">
+                <div class="history-month-header">
+                  <div class="history-month-label">${getMonthLabel(mk)}</div>
+                  <div class="history-month-total">${formatPrice(mTotal)}</div>
+                </div>
+                <div class="history-person-row">
+                  ${HOUSEMATES.map(name => {
+                    const pd = mData[name] || { total: 0, count: 0 };
+                    return `
+                      <div class="history-person">
+                        <div class="history-person-dot" style="background: ${COLORS[name]}"></div>
+                        <div class="history-person-name">${name}</div>
+                        <div class="history-person-amount" style="color: ${COLORS[name]}">${formatPrice(pd.total)}</div>
+                        <div class="history-person-count">${pd.count} item${pd.count !== 1 ? 's' : ''}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ====== ADD ITEM MODAL ======
+  function openAddModal() {
+    document.getElementById('addModalContent').innerHTML = `
+      <h3>Add Item</h3>
+      <div class="modal-label">Item Name</div>
+      <input class="modal-input" id="inputItemName" type="text" placeholder="Paper towels, dish soap..." autofocus>
+      <button class="modal-submit" onclick="submitAddItem()">Add to List</button>
+      <button class="modal-cancel" onclick="closeModal('addModal')">Cancel</button>
+    `;
+    document.getElementById('addModal').classList.add('visible');
+    setTimeout(() => {
+      const el = document.getElementById('inputItemName');
+      if (el) el.focus();
+    }, 300);
+  }
+
+  function submitAddItem() {
+    const nameEl = document.getElementById('inputItemName');
+    const name = (nameEl.value || '').trim();
+
+    if (!name) {
+      nameEl.style.borderColor = '#C9735B';
+      nameEl.focus();
+      return;
+    }
+
+    const item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name,
+      price: 0,
+      boughtBy: null,
+      boughtDate: null
+    };
+
+    items.push(item);
+    saveItems(items);
+    closeModal('addModal');
+    render();
+  }
+
+  // ====== BUYER MODAL (2-step: pick person → enter price) ======
+  let pendingBuyItemId = null;
+  let pendingBuyPerson = null;
+
+  function openBuyerModal(itemId) {
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    pendingBuyItemId = itemId;
+    pendingBuyPerson = null;
+
+    document.getElementById('buyerModalContent').innerHTML = `
+      <h3>Who bought this?</h3>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:18px;">
+        <strong>${escHtml(item.name)}</strong>
+      </p>
+      <div class="modal-person-list">
+        ${HOUSEMATES.map(name => `
+          <button class="modal-person-btn" onclick="selectBuyer('${name}')">
+            <div class="modal-person-dot" style="background: ${COLORS[name]}"></div>
+            ${name}
+          </button>
+        `).join('')}
+      </div>
+      <button class="modal-cancel" onclick="closeModal('buyerModal')">Cancel</button>
+    `;
+    document.getElementById('buyerModal').classList.add('visible');
+  }
+
+  function selectBuyer(name) {
+    pendingBuyPerson = name;
+    const item = items.find(i => i.id === pendingBuyItemId);
+    if (!item) return;
+
+    document.getElementById('buyerModalContent').innerHTML = `
+      <h3>How much was it?</h3>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:4px;">
+        <strong>${escHtml(item.name)}</strong>
+      </p>
+      <p style="font-size:0.8rem; margin-bottom:18px; display:flex; align-items:center; gap:6px;">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${COLORS[name]}"></span>
+        <span style="color:${COLORS[name]}; font-weight:600;">${name}</span>
+      </p>
+      <div class="modal-label">Price Paid</div>
+      <input class="modal-input" id="inputBuyPrice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autofocus>
+      <button class="modal-submit" onclick="confirmBuyWithPrice()">Mark as Bought</button>
+      <button class="modal-cancel" onclick="openBuyerModal('${pendingBuyItemId}')">← Back</button>
+    `;
+    setTimeout(() => {
+      const el = document.getElementById('inputBuyPrice');
+      if (el) el.focus();
+    }, 200);
+  }
+
+  function confirmBuyWithPrice() {
+    const priceEl = document.getElementById('inputBuyPrice');
+    const price = parseFloat(priceEl.value) || 0;
+
+    const item = items.find(i => i.id === pendingBuyItemId);
+    if (!item) return;
+
+    item.price = price;
+    item.boughtBy = pendingBuyPerson;
+    item.boughtDate = getTodayKey();
+    saveItems(items);
+    addToSpending(pendingBuyPerson, price);
+
+    pendingBuyItemId = null;
+    pendingBuyPerson = null;
+    closeModal('buyerModal');
+    render();
+  }
+
+  // ====== UNDO ======
+  function undoBuy(itemId) {
+    const item = items.find(i => i.id === itemId);
+    if (!item || !item.boughtBy) return;
+
+    removeFromSpending(item.boughtBy, item.price);
+    item.boughtBy = null;
+    item.boughtDate = null;
+    saveItems(items);
+    render();
+  }
+
+  // ====== DELETE ======
+  function deleteItem(itemId) {
+    items = items.filter(i => i.id !== itemId);
+    saveItems(items);
+    render();
+  }
+
+  // ====== MODAL HELPERS ======
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('visible');
+  }
+
+  // Close modals on background tap
+  ['addModal', 'buyerModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      if (e.target === document.getElementById(id)) closeModal(id);
+    });
+  });
+
+  // Submit on Enter in modals
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('addModal').classList.contains('visible')) {
+        submitAddItem();
+      } else if (document.getElementById('buyerModal').classList.contains('visible') && document.getElementById('inputBuyPrice')) {
+        confirmBuyWithPrice();
+      }
+    }
+  });
+
+  // ====== CLEAN UP OLD BOUGHT ITEMS (older than 2 days) ======
+  function cleanOldItems() {
+    const today = new Date();
+    items = items.filter(item => {
+      if (!item.boughtBy) return true; // keep pending items
+      if (!item.boughtDate) return false; // remove broken entries
+      // Parse the date key
+      const parts = item.boughtDate.split('-').map(Number);
+      const bought = new Date(parts[0], parts[1], parts[2]);
+      const daysDiff = Math.floor((today - bought) / (1000 * 60 * 60 * 24));
+      return daysDiff < 2; // keep if bought within last 2 days
+    });
+    saveItems(items);
+  }
+
+  // ====== AUTO-REFRESH AT MIDNIGHT ======
+  function msUntilMidnight() {
+    const now = new Date();
+    const mid = new Date(now);
+    mid.setHours(24, 0, 0, 0);
+    return mid - now;
+  }
+
+  function scheduleRefresh() {
+    setTimeout(() => {
+      cleanOldItems();
+      render();
+      scheduleRefresh();
+    }, msUntilMidnight() + 1000);
+  }
+
+  // ====== INIT ======
+  cleanOldItems();
+  render();
+  scheduleRefresh();
+</script>
+</body>
+</html>
